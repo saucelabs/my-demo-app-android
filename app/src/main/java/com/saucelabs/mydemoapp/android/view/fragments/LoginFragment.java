@@ -18,6 +18,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import com.saucelabs.mydemoapp.android.R;
+import com.saucelabs.mydemoapp.android.SauceMobileBetaIntegration;
 import com.saucelabs.mydemoapp.android.databinding.FragmentLoginBinding;
 import com.saucelabs.mydemoapp.android.utils.Constants;
 import com.saucelabs.mydemoapp.android.utils.base.BaseFragment;
@@ -194,6 +195,8 @@ public class LoginFragment extends BaseFragment implements View.OnClickListener 
         } else {
             fetchWiki();
 
+            // Sign-in during a running session: set the user as a customer app would (customer_id attribute, then user id).
+            SauceMobileBetaIntegration.onUserSignedIn(username);
             ST.isLogin = true;
             ST.hasVisualChanges = username.equals("visual@example.com");
 

@@ -33,6 +33,12 @@ public class DebugCrashActivity extends BaseActivity {
 		initialize();
 	}
 
+	@Override
+	public void onBackPressed() {
+		// BaseActivity ignores Back (MainActivity overrides it); this screen has no toolbar or Up button, so restore the default Back here.
+		onBackPressedDefault();
+	}
+
 	private void initialize() {
 
 		binding.causeUncaughtExceptionButton.setOnClickListener(new View.OnClickListener() {
@@ -53,6 +59,15 @@ public class DebugCrashActivity extends BaseActivity {
 				}
 
 				MyApplication.backtraceClient.nativeCrash();
+			}
+		});
+
+		binding.sendFeedbackButton.setOnClickListener(new View.OnClickListener() {
+			@Override
+			public void onClick(View v) {
+				if (!SauceMobileBetaIntegration.showFeedbackForm()) {
+					Toast.makeText(DebugCrashActivity.this, "Sauce Mobile Beta not configured, cannot open the feedback form", Toast.LENGTH_LONG).show();
+				}
 			}
 		});
 
