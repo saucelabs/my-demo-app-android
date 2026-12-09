@@ -7,7 +7,6 @@ import com.testfairy.FeedbackOptions;
 import com.testfairy.SessionStateListener;
 import com.testfairy.TestFairy;
 
-import java.io.ObjectInputFilter.Config;
 import java.util.HashMap;
 import java.util.Map;
 
