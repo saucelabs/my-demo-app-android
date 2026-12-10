@@ -11,7 +11,7 @@ The `feature/SauceMobileAppDistribution` branch demonstrates the new crashless S
 - Both products carry the same correlation, environment, release, build, and optional distribution attributes. The app sets only the environment and distribution values; the Sauce Mobile Beta SDK generates a new `sauce.correlation_id` at every session start and writes its managed attributes into the Backtrace client linked with one line, `TestFairy.setBacktraceClient(backtraceClient)`.
 - Sauce Mobile Beta is a debug-only dependency and is absent from release builds by construction.
 
-Debug builds depend on the published release `com.saucelabs.mobilebeta:sauce-mobile-beta-android:2.3.1` from `https://maven.testfairy.com` by default.
+Debug builds depend on the published release `com.saucelabs.mobilebeta:sauce-mobile-beta-android:2.3.2` from `https://maven.testfairy.com` by default.
 Without a token and a server endpoint the app logs a warning and skips Sauce Mobile Beta, so a fresh clone and the CI build are unchanged.
 Disable the dependency entirely with `-PsauceMobileBetaDisabled=true` (or `SAUCE_MOBILE_BETA_DISABLED=true`).
 
@@ -32,7 +32,7 @@ The token and the server endpoint both come from **Organization Settings > SDK S
 To pin a different published version or repository:
 
 ```properties
-sauceMobileBetaVersion=2.3.1
+sauceMobileBetaVersion=2.3.2
 sauceMobileBetaRepository=https://maven.testfairy.com
 ```
 
