@@ -2,6 +2,9 @@ package com.saucelabs.mydemoapp.android;
 
 import android.util.Log;
 
+import com.testfairy.FeedbackContent;
+import com.testfairy.FeedbackOptions;
+import com.testfairy.SessionStateListener;
 import com.testfairy.TestFairy;
 
 import java.util.HashMap;
@@ -22,6 +25,9 @@ import backtraceio.library.BacktraceClient;
  * sauce.dist) into the Backtrace client linked below with TestFairy.setBacktraceClient.
  */
 public final class SauceMobileBetaIntegration {
+
+	/** True once beginWithoutCrashHandler ran; the SDK has no context before that and its feedback form would crash. */
+	private static boolean started;
 
 	private SauceMobileBetaIntegration() {
 	}
@@ -56,6 +62,7 @@ public final class SauceMobileBetaIntegration {
 		}
 
 		TestFairy.disableAutoUpdate();
+		logCallbacks();
 		TestFairy.setUserId(MyApplication.getRandomUserId());
 		for (Map.Entry<String, String> attribute : sharedAttributes.entrySet()) {
 			if (!TestFairy.setAttribute(attribute.getKey(), attribute.getValue())) {
@@ -73,6 +80,7 @@ public final class SauceMobileBetaIntegration {
 			BuildConfig.SAUCE_MOBILE_BETA_TOKEN,
 			options
 		);
+		started = true;
 		TestFairy.log(
 			"SauceMobileBeta",
 			"Started with Backtrace crash ownership. sauce.correlation_id="
@@ -86,6 +94,79 @@ public final class SauceMobileBetaIntegration {
 				"Sauce Mobile Beta replaced the default uncaught-exception handler"
 			);
 		}
+	}
+
+	/**
+	 * Logs what the SDK reports back, so a run can be followed in logcat (tag SauceLabs):
+	 * whether a session started or failed, and whether a feedback from the form was delivered.
+	 */
+	private static void logCallbacks() {
+		TestFairy.addSessionStateListener(new SessionStateListener() {
+			@Override
+			public void onSessionStarted(String sessionUrl) {
+				Log.i(Config.TAG, "Sauce Mobile Beta session started: " + sessionUrl);
+			}
+
+			@Override
+			public void onSessionFailed() {
+				Log.w(Config.TAG, "Sauce Mobile Beta session failed to start");
+			}
+
+			@Override
+			public void onSessionStopped() {
+				Log.i(Config.TAG, "Sauce Mobile Beta session stopped");
+			}
+		});
+		TestFairy.setFeedbackOptions(new FeedbackOptions.Builder().setCallback(new FeedbackOptions.Callback() {
+			@Override
+			public void onFeedbackSent(FeedbackContent feedbackContent) {
+				Log.i(Config.TAG, "Sauce Mobile Beta feedback sent");
+			}
+
+			@Override
+			public void onFeedbackCancelled() {
+				Log.i(Config.TAG, "Sauce Mobile Beta feedback cancelled");
+			}
+
+			@Override
+			public void onFeedbackFailed(int reason, FeedbackContent feedbackContent) {
+				Log.w(Config.TAG, "Sauce Mobile Beta feedback failed (reason=" + reason + ")");
+			}
+		}).build());
+	}
+
+	/**
+	 * Tells Sauce Mobile Beta who signed in, during the running session.
+	 * Same calls and order as an integration that sets the user at sign-in: an attribute with the account id, then the user id.
+	 * Both may be called at any time; nothing else (no stop, no new begin) is needed.
+	 */
+	public static void onUserSignedIn(String userId) {
+		// The login screen accepts any text; only the listed demo accounts are sent, never what a user may have typed.
+		if (userId == null || !userId.endsWith("@example.com")) {
+			Log.i(Config.TAG, "Sauce Mobile Beta: not a demo account, user not sent");
+			return;
+		}
+		if (!TestFairy.setAttribute("customer_id", userId)) {
+			// false also when customer_id already holds this value (a second sign-in): it is recorded then.
+			Log.w(Config.TAG, "Sauce Mobile Beta setAttribute(customer_id) returned false: same value as before, or rejected");
+		}
+		TestFairy.setUserId(userId);
+		if (started) {
+			Log.i(Config.TAG, "Sauce Mobile Beta user set at sign-in (customer_id and user id), session: " + TestFairy.getSessionUrl());
+		}
+	}
+
+	/**
+	 * Opens the Sauce Mobile Beta feedback form for the running session (the feedback is linked to it).
+	 *
+	 * @return false, without opening anything, when Sauce Mobile Beta is not configured in this build
+	 */
+	public static boolean showFeedbackForm() {
+		if (!started) {
+			return false;
+		}
+		TestFairy.showFeedbackForm();
+		return true;
 	}
 
 	/**

@@ -21,6 +21,15 @@ public final class SauceMobileBetaIntegration {
 		// No-op. This source set has no Sauce Mobile Beta dependency.
 	}
 
+	public static void onUserSignedIn(String userId) {
+		// No-op. This source set has no Sauce Mobile Beta dependency.
+	}
+
+	public static boolean showFeedbackForm() {
+		// No-op. This source set has no Sauce Mobile Beta dependency.
+		return false;
+	}
+
 	public static void restartSession() {
 		// No-op. This source set has no Sauce Mobile Beta dependency.
 	}

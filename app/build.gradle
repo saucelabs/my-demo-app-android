@@ -45,7 +45,7 @@ def sauceMobileBetaAar = configuredValue('sauceMobileBetaAar', 'SAUCE_MOBILE_BET
 def sauceMobileBetaVersion = configuredValue(
         'sauceMobileBetaVersion',
         'SAUCE_MOBILE_BETA_VERSION',
-        '2.3.0'
+        '2.3.2'
 ).trim()
 def sauceMobileBetaDisabled = configuredValue(
         'sauceMobileBetaDisabled',
